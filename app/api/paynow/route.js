@@ -22,11 +22,13 @@ export async function POST(request) {
         .eq('code', discountCode.toUpperCase())
         .eq('is_active', true)
         .maybeSingle();
-      
+
       if (codeData) {
         amount = amount - (amount * (codeData.percentage / 100));
       }
     }
+
+    console.log('ROUTE AMOUNT:', { planType, amount, discountCode: discountCode || null });
 
     const paymentPurpose = getPaymentPurpose(planType);
 
@@ -42,9 +44,15 @@ export async function POST(request) {
       reference: reference || null,
     });
 
-    return NextResponse.json({ success: true, redirectUrl: result.redirectUrl, pollUrl: result.pollUrl, reference: result.reference, amount: amount });
+    return NextResponse.json({
+      success: true,
+      redirectUrl: result.redirectUrl,
+      pollUrl: result.pollUrl,
+      reference: result.reference,
+      amount: amount,
+    });
   } catch (error) {
     console.error('Paynow route error:', error);
     return NextResponse.json({ error: error.message || 'Failed to initiate payment' }, { status: 500 });
   }
-                                    }
+}
